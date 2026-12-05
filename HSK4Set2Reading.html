@@ -1,0 +1,2113 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HSK 4 (3.0) 模拟考试 · 二、阅读（第 3 套）</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans SC"', 'Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eff6ff',
+              100: '#dbeafe',
+              500: '#3b82f6',
+              600: '#2563eb',
+              700: '#1d4ed8',
+              800: '#1e40af',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Noto Sans SC', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* 题干与阅读材料防复制保护（输入框与笔记区域除外） */
+    .exam-protected {
+      -webkit-user-select: none;
+      -moz-user-select: none;
+      -ms-user-select: none;
+      user-select: none;
+    }
+
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .animate-fade-in {
+      animation: fadeSlideIn 0.22s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-50 text-slate-900">
+  <!-- 顶部导航栏 -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 shadow-xs">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center font-bold text-lg shadow-sm shrink-0">
+          阅
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-900 truncate">
+              HSK 4 (3.0) 模拟考试 · 二、阅读（第 3 套）
+            </h1>
+            <span id="header-progress-pill" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200 tabular-nums">
+              已答 0 / 32 题
+            </span>
+          </div>
+          <p class="text-xs text-slate-500 truncate">
+            选词填空 · 阅读理解 · 选句填空 · 自动批改与错题本
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 flex-wrap w-full lg:w-auto justify-between lg:justify-end">
+        <!-- 40分钟阅读倒计时控制器 -->
+        <div class="flex items-center gap-1.5 bg-slate-100 px-2.5 py-1.5 rounded-xl border border-slate-200/80">
+          <span class="text-xs text-slate-500 hidden sm:inline">计时:</span>
+          <span id="timer-display" class="text-xs sm:text-sm font-bold text-slate-800 tabular-nums px-1">40:00</span>
+          <button
+            id="timer-toggle-btn"
+            type="button"
+            onclick="toggleExamTimer()"
+            class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white transition"
+          >
+            开始计时
+          </button>
+          <button
+            type="button"
+            onclick="resetExamTimer()"
+            class="px-2 py-1 rounded-lg text-xs font-semibold bg-white hover:bg-slate-200/70 text-slate-600 border border-slate-300/80 transition"
+            title="重置为 40 分钟"
+          >
+            重置
+          </button>
+        </div>
+
+        <!-- 3 个主导航标签 -->
+        <nav aria-label="功能模式切换" class="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl border border-slate-200/80 flex-1 sm:flex-initial justify-between sm:justify-start">
+          <button
+            id="tab-exam"
+            type="button"
+            onclick="switchTab('exam')"
+            class="tab-btn flex-1 sm:flex-initial px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center justify-center gap-1.5 bg-white text-blue-700 shadow-xs"
+          >
+            <span>在线做题</span>
+          </button>
+          <button
+            id="tab-mistakes"
+            type="button"
+            onclick="switchTab('mistakes')"
+            class="tab-btn flex-1 sm:flex-initial px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center justify-center gap-1.5 text-slate-600 hover:text-slate-900"
+          >
+            <span>错题本</span>
+            <span
+              id="mistake-badge"
+              class="px-1.5 py-0.2 rounded-full text-xs font-bold bg-rose-100 text-rose-700 tabular-nums"
+            >0</span>
+          </button>
+          <button
+            id="tab-settings"
+            type="button"
+            onclick="switchTab('settings')"
+            class="tab-btn flex-1 sm:flex-initial px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center justify-center gap-1.5 text-slate-600 hover:text-slate-900"
+          >
+            <span>答案与解析设置</span>
+          </button>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <!-- 试卷结构与题号说明横幅 -->
+  <div class="bg-blue-50/90 border-b border-blue-200/80">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-2.5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs sm:text-sm text-blue-950">
+      <div class="flex items-start sm:items-center gap-2">
+        <span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-blue-600 text-white font-bold text-xs shrink-0 mt-0.5 sm:mt-0">i</span>
+        <p class="leading-relaxed">
+          <strong>试卷说明：</strong>本套阅读理解模拟试题（第 3 套）完整收录 <strong>第 33–64 题（共 32 道阅读题，全部完整无缺漏）</strong>，并已内置标准答案与逐题详细解析。
+        </p>
+      </div>
+      <span id="key-status-pill" class="shrink-0 inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800 border border-emerald-300">
+        内置标准答案与解析
+      </span>
+    </div>
+  </div>
+
+  <!-- 主内容区 -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6">
+    <!-- ==================== 视图 1：在线做题 ==================== -->
+    <div id="view-exam" class="space-y-6 animate-fade-in">
+      <!-- 答题进度与题号矩阵面板 -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div class="space-y-1">
+            <div class="flex items-center gap-2.5 flex-wrap">
+              <h2 class="text-base sm:text-lg font-bold text-slate-900">阅读理解答题卡（第 33–64 题，共 32 题）</h2>
+              <span id="answered-counter" class="text-xs sm:text-sm font-semibold px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 tabular-nums">
+                已答 0 / 32 题
+              </span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-500">
+              点击选项作答，选词与选句填空题将实时填入句中预览；交卷后自动批改并将错题存入「错题本」。
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2.5">
+            <button
+              type="button"
+              onclick="jumpToFirstUnanswered()"
+              class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 transition"
+            >
+              定位未做题
+            </button>
+            <button
+              type="button"
+              onclick="resetExamAttempt()"
+              class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-slate-300 bg-white hover:bg-rose-50 hover:border-rose-300 hover:text-rose-700 text-slate-700 transition"
+            >
+              清空作答
+            </button>
+            <button
+              id="submit-exam-btn"
+              type="button"
+              onclick="submitAndGradeExam()"
+              class="px-5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white shadow-sm transition"
+            >
+              提交并自动批改
+            </button>
+          </div>
+        </div>
+
+        <!-- 批改结果汇总面板（交卷后显示） -->
+        <div id="grade-summary-banner" class="hidden mt-4 pt-4 border-t border-slate-200">
+          <div class="rounded-xl bg-slate-50 border border-slate-200 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="flex items-center gap-4">
+              <div class="w-16 h-16 rounded-2xl bg-blue-600 text-white flex flex-col items-center justify-center shrink-0 shadow-xs">
+                <span id="score-number" class="text-xl font-extrabold leading-none tabular-nums">0</span>
+                <span class="text-[11px] opacity-90 mt-1">/ 32 题</span>
+              </div>
+              <div>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <h3 id="score-title" class="text-base font-bold text-slate-900">批改完成</h3>
+                  <span id="score-accuracy" class="text-xs font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 tabular-nums">
+                    正确率 0%
+                  </span>
+                </div>
+                <p id="score-detail" class="text-xs sm:text-sm text-slate-600 mt-1">
+                  答对 0 题，答错 0 题。
+                </p>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onclick="switchTab('mistakes')"
+                class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-rose-600 hover:bg-rose-700 text-white transition"
+              >
+                查看错题本
+              </button>
+              <button
+                type="button"
+                onclick="toggleOnlyWrongFilter()"
+                id="filter-wrong-btn"
+                class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 transition"
+              >
+                仅看错题
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 快速题号导航矩阵（32 题） -->
+        <div class="mt-4 pt-4 border-t border-slate-100">
+          <div class="flex items-center justify-between text-xs text-slate-500 mb-2">
+            <span>快速题号导航（第 33–64 题，点击跳转）</span>
+            <div class="flex items-center gap-3">
+              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-blue-600 inline-block"></span>已选</span>
+              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-emerald-500 inline-block"></span>正确</span>
+              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-rose-500 inline-block"></span>错误</span>
+            </div>
+          </div>
+          <div id="question-nav-grid" class="grid grid-cols-8 sm:grid-cols-16 gap-1.5"></div>
+        </div>
+      </div>
+
+      <!-- 阅读题目分组容器（受防复制保护） -->
+      <div id="questions-container" class="space-y-6 exam-protected"></div>
+
+      <!-- 底部提交栏 -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+        <p id="bottom-status-text" class="text-xs sm:text-sm text-slate-600">
+          完成作答后，点击右侧按钮立即自动批改并查看解析。
+        </p>
+        <div class="flex items-center gap-2.5 w-full sm:w-auto justify-end">
+          <button
+            type="button"
+            onclick="submitAndGradeExam()"
+            class="px-5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white shadow-sm transition"
+          >
+            提交并自动批改
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 视图 2：错题本 ==================== -->
+    <div id="view-mistakes" class="hidden space-y-5 animate-fade-in">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <div class="flex items-center gap-2.5 flex-wrap">
+            <h2 class="text-base sm:text-lg font-bold text-slate-900">阅读错题本（第 3 套）</h2>
+            <span id="mistakes-count-label" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200 tabular-nums">
+              0 道错题
+            </span>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-500 mt-1">
+            自动保存在本地浏览器（localStorage）。支持按题型筛选、原题重练、记录个人生词/语法笔记以及移出错题本。
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <select
+            id="mistake-section-filter"
+            onchange="renderMistakesBook()"
+            class="px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-slate-300 bg-white text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
+          >
+            <option value="ALL">全部题型</option>
+            <option value="PART1">第一部分：选词填空 (33–42)</option>
+            <option value="PART2">第二部分：阅读理解 (43–57)</option>
+            <option value="PART3">第三部分：选句填空 (58–64)</option>
+          </select>
+          <button
+            type="button"
+            onclick="exportBackupJSON()"
+            class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 transition"
+          >
+            导出备份 (JSON)
+          </button>
+          <button
+            type="button"
+            onclick="confirmClearMistakes()"
+            class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 transition"
+          >
+            清空错题本
+          </button>
+        </div>
+      </div>
+
+      <!-- 二次确认清空错题本内联提示条（不使用 confirm()） -->
+      <div id="clear-mistakes-confirm" class="hidden bg-rose-50 border border-rose-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <p class="text-xs sm:text-sm font-medium text-rose-900">
+          确定要清空第 3 套试卷的全部阅读错题记录吗？此操作不可恢复（建议先导出 JSON 备份）。
+        </p>
+        <div class="flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onclick="document.getElementById('clear-mistakes-confirm').classList.add('hidden')"
+            class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white border border-rose-200 text-slate-700 hover:bg-slate-50"
+          >
+            取消
+          </button>
+          <button
+            type="button"
+            onclick="executeClearMistakes()"
+            class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-600 text-white hover:bg-rose-700"
+          >
+            确认清空
+          </button>
+        </div>
+      </div>
+
+      <!-- 错题列表容器 -->
+      <div id="mistakes-list" class="space-y-4"></div>
+
+      <!-- 错题本空状态 -->
+      <div id="mistakes-empty" class="hidden bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center">
+        <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto mb-3 text-xl font-bold">
+          ✓
+        </div>
+        <h3 class="text-base font-bold text-slate-900">当前筛选下暂无错题</h3>
+        <p class="text-xs sm:text-sm text-slate-500 mt-1 max-w-md mx-auto">
+          在「在线做题」中提交试卷后，答错或未作答的题目会自动收录到这里，方便您反复精读复习。
+        </p>
+        <button
+          type="button"
+          onclick="switchTab('exam')"
+          class="mt-4 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-blue-600 hover:bg-blue-700 text-white transition"
+        >
+          返回在线做题
+        </button>
+      </div>
+    </div>
+
+    <!-- ==================== 视图 3：答案与解析设置 ==================== -->
+    <div id="view-settings" class="hidden space-y-5 animate-fade-in">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-slate-900">答案与解析设置 · 数据备份</h2>
+            <p class="text-xs sm:text-sm text-slate-500 mt-1">
+              系统已预置第 3 套全部 32 道阅读题的标准答案与解析。教师或自学者也可在此自定义修改参考答案、自定义解析或导入/导出 JSON 配置。
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onclick="resetAnswerKeyToDefault()"
+              class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 transition"
+            >
+              恢复默认标准答案
+            </button>
+            <button
+              type="button"
+              onclick="saveAnswerKeyAndRegradeIfNeeded()"
+              class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-blue-600 hover:bg-blue-700 text-white shadow-sm transition"
+            >
+              保存设置并生效
+            </button>
+          </div>
+        </div>
+
+        <div id="settings-feedback" class="hidden mt-4 p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs sm:text-sm text-emerald-800 font-medium"></div>
+
+        <!-- 快捷批量录入与 JSON 导入 -->
+        <div class="mt-5 pt-5 border-t border-slate-200 grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="bg-slate-50 rounded-xl p-4 border border-slate-200/80 space-y-2.5">
+            <label for="quick-answer-string" class="block text-xs sm:text-sm font-bold text-slate-800">
+              快捷批量导入答案（按顺序提取 32 个选项字母 A–F）
+            </label>
+            <p class="text-xs text-slate-500">
+              支持连续字母或带题号文本（例如：<code>33-37: DEAFC 38-42: BFDEA ...</code>），自动按顺序填入第 33–64 题。
+            </p>
+            <div class="flex gap-2">
+              <input
+                id="quick-answer-string"
+                type="text"
+                placeholder="例如：DEAFC BFDEA BCBACDBDBD CB DA DBB ACB BCAD"
+                class="flex-1 px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm uppercase tracking-wider focus:outline-none focus:ring-2 focus:ring-blue-500"
+              />
+              <button
+                type="button"
+                onclick="applyQuickAnswerString()"
+                class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800 hover:bg-slate-900 text-white transition shrink-0"
+              >
+                批量填入
+              </button>
+            </div>
+          </div>
+
+          <div class="bg-slate-50 rounded-xl p-4 border border-slate-200/80 space-y-2.5">
+            <label for="json-import-area" class="block text-xs sm:text-sm font-bold text-slate-800">
+              JSON 配置 / 错题本备份导入
+            </label>
+            <p class="text-xs text-slate-500">
+              粘贴先前导出的 JSON 备份内容，一键恢复答案库、解析与错题本记录。
+            </p>
+            <div class="flex gap-2">
+              <input
+                id="json-import-area"
+                type="text"
+                placeholder='粘贴 JSON，如 {"answers":{"33":"D",...}}'
+                class="flex-1 px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+              />
+              <button
+                type="button"
+                onclick="importBackupJSON()"
+                class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-blue-600 hover:bg-blue-700 text-white transition shrink-0"
+              >
+                导入 JSON
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 逐题参考答案与解析设定 -->
+        <div class="mt-6">
+          <h3 class="text-sm font-bold text-slate-800 mb-3">逐题参考答案与解析编辑（第 33–64 题，共 32 题）</h3>
+          <div id="answer-key-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- 页脚 -->
+  <footer class="border-t border-slate-200 bg-white py-4 mt-8">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <span>HSK 4 (3.0) 阅读理解模拟练习系统（第 3 套） · 本地自动保存进度与错题</span>
+      <span>共 32 题（第 33–64 题完整版）</span>
+    </div>
+  </footer>
+
+  <script>
+    /**
+     * =========================================================================
+     * 1. HSK 4 (3.0) 阅读理解完整题库数据（第 3 套，共 32 题：第 33–64 题）
+     * =========================================================================
+     */
+    const QUESTION_GROUPS = [
+      {
+        groupId: 'G1',
+        sectionCode: 'PART1',
+        partTitle: '第一部分：选词填空（第 33—37 题）',
+        instruction: '请从方框中选择最合适的词语填入括号中。',
+        wordBank: {
+          A: '不断',
+          B: '打扰',
+          C: '街道',
+          D: '郊区',
+          E: '无法',
+          F: '感人',
+        },
+        example: '例如：（ B ）一下，同学，请不要在自习室里大声讨论。',
+        questions: [
+          {
+            id: 33,
+            stemBefore: '上周末天气很好，我们一家人开车去了（',
+            stemAfter: '），还拍了很多照片。',
+            answer: 'D',
+            explanation: '一家人周末开车出游拍照，适合填表示地点的名词“郊区”，故选 D（郊区）。',
+          },
+          {
+            id: 34,
+            stemBefore: '这个问题太难了，我一个人（',
+            stemAfter: '）解决，需要大家的帮助。',
+            answer: 'E',
+            explanation: '问题太难导致一个人没有办法独立解决，“无法解决”符合句意，故选 E（无法）。',
+          },
+          {
+            id: 35,
+            stemBefore: '这几年，来中国旅游的外国人（',
+            stemAfter: '）增加。',
+            answer: 'A',
+            explanation: '副词“不断”修饰动词“增加”，表示连续不断地增长，故选 A（不断）。',
+          },
+          {
+            id: 36,
+            stemBefore: '这部电影讲了一个非常（',
+            stemAfter: '）的爱情故事，很多观众都哭了。',
+            answer: 'F',
+            explanation: '“很多观众都哭了”说明爱情故事十分令人感动，应填形容词“感人”，故选 F（感人）。',
+          },
+          {
+            id: 37,
+            stemBefore: '节日的时候，（',
+            stemAfter: '）两边到处都可以看到各种颜色的花。',
+            answer: 'C',
+            explanation: '能够与“两边”搭配、且在节日摆放鲜花的公共场所是“街道”，故选 C（街道）。',
+          },
+        ],
+      },
+      {
+        groupId: 'G2',
+        sectionCode: 'PART1',
+        partTitle: '第一部分：选词填空（第 38—42 题）',
+        instruction: '请从方框中选择最合适的词语填入对话的括号中。',
+        wordBank: {
+          A: '大巴',
+          B: '毛衣',
+          C: '倒',
+          D: '不光',
+          E: '气温',
+          F: '费用',
+        },
+        example: '例如：A：冰箱里还有我上午做的葡萄汁，给你（ C ）一杯？\nB：不用了，我肚子有点儿难受，喝不了凉的。',
+        questions: [
+          {
+            id: 38,
+            dialogue: true,
+            lineA_Before: '我看你把（',
+            lineA_After: '）脱了，是不是屋里太热了？',
+            lineB: '是有点儿热，咱们把窗户打开吧。',
+            answer: 'B',
+            explanation: '与动词“脱了”搭配且因为屋里热而脱掉的衣物是“毛衣”，故选 B（毛衣）。',
+          },
+          {
+            id: 39,
+            dialogue: true,
+            lineA_Before: '买了会员卡后还需要支付别的（',
+            lineA_After: '）吗？',
+            lineB: '不用啦，你放心吧。',
+            answer: 'F',
+            explanation: '与动词“支付”搭配、询问是否还要额外花钱的名词是“费用”，故选 F（费用）。',
+          },
+          {
+            id: 40,
+            dialogue: true,
+            lineA: '这家店的烤鱼做得怎么样？',
+            lineB_Before: '好吃极了！（',
+            lineB_After: '）烤鱼好吃，其他菜也很不错。',
+            answer: 'D',
+            explanation: '“不光……，也……”为固定递进关联结构，表示不仅烤鱼好吃，其他菜也很好吃，故选 D（不光）。',
+          },
+          {
+            id: 41,
+            dialogue: true,
+            lineA_Before: '现在都已经是春天了，怎么（',
+            lineA_After: '）还这么低？',
+            lineB: '最近一直下雨。明天晴天，会暖和点儿。',
+            answer: 'E',
+            explanation: '与“低”搭配、且后文回应“会暖和点儿”的天气名词是“气温”，故选 E（气温）。',
+          },
+          {
+            id: 42,
+            dialogue: true,
+            lineA: '明天怎么去机场？坐地铁还是打车？',
+            lineB_Before: '还是坐机场（',
+            lineB_After: '）最方便，不用换车，而且比打车便宜。',
+            answer: 'A',
+            explanation: '“机场大巴”是往返市区与机场的常用交通工具，符合“坐……不用换车，而且比打车便宜”的语境，故选 A（大巴）。',
+          },
+        ],
+      },
+      {
+        groupId: 'G3',
+        sectionCode: 'PART2',
+        partTitle: '第二部分：阅读理解 · 单段选择（第 43—50 题）',
+        instruction: '请仔细阅读每段文字，选出最恰当的一项。',
+        questions: [
+          {
+            id: 43,
+            passage: '对于住房，现在很多年轻人选择先租房住，因为他们觉得租房子更方便，可以随着工作地点的变化搬家，而且也不用为了买房而借很多钱，生活压力会小一些。',
+            question: '★ 关于租房，年轻人觉得：',
+            options: {
+              A: '交通更方便',
+              B: '生活更轻松',
+              C: '环境更美好',
+              D: '种类更多样',
+            },
+            answer: 'B',
+            explanation: '文中明确提到“也不用为了买房而借很多钱，生活压力会小一些”，“生活压力小”即“生活更轻松”，故选 B。',
+          },
+          {
+            id: 44,
+            passage: '大部分父母希望孩子能考上好大学，将来找到一份好工作。但是对孩子们来说，健康快乐地长大，做自己喜欢的事情，可能比那些更重要。',
+            question: '★ 孩子们觉得什么更重要？',
+            options: {
+              A: '让父母满意',
+              B: '找到好工作',
+              C: '做喜欢的事',
+              D: '考上好大学',
+            },
+            answer: 'C',
+            explanation: '文段第二句指出“但是对孩子们来说，健康快乐地长大，做自己喜欢的事情，可能比那些更重要”，对应 C（做喜欢的事）。',
+          },
+          {
+            id: 45,
+            passage: '最近天气变化很大，早上还很冷，但中午就热起来了。医院里感冒的人比上个月多了不少，医生建议大家注意增减衣服，多喝水，少去人多的地方。',
+            question: '★ 医生建议大家：',
+            options: {
+              A: '常去医院检查',
+              B: '注意保护身体',
+              C: '出门多穿衣服',
+              D: '少出门、多休息',
+            },
+            answer: 'B',
+            explanation: '医生建议“注意增减衣服，多喝水，少去人多的地方”，这些措施都是为了预防感冒、注意保护身体（C项“多穿衣服”与原文“增减衣服”不符），故选 B。',
+          },
+          {
+            id: 46,
+            passage: '这种药的说明书上写着每天三次，每次一片，饭后吃效果更好。如果忘记吃了，不要一次吃两片，按照规定的时间继续吃就行。',
+            question: '★ 关于这种药，可以知道什么？',
+            options: {
+              A: '一天吃三次',
+              B: '饭前吃更好',
+              C: '一次吃两片',
+              D: '忘记吃了下次多吃',
+            },
+            answer: 'A',
+            explanation: '说明书明确写着“每天三次，每次一片，饭后吃效果更好……不要一次吃两片”，B、C、D 均与原文相反，故选 A。',
+          },
+          {
+            id: 47,
+            passage: '网上购物虽然方便，但也有一些问题。比如，看到的图片和收到的东西可能不一样，衣服的大小也可能不合适。所以买东西前最好看看别的顾客都是什么看法。',
+            question: '★ 网上购物前应该：',
+            options: {
+              A: '比较一下价格',
+              B: '多看商品图片',
+              C: '看看别人的意见',
+              D: '去商场试一试',
+            },
+            answer: 'C',
+            explanation: '文段最后一句点明建议：“所以买东西前最好看看别的顾客都是什么看法”，对应 C（看看别人的意见）。',
+          },
+          {
+            id: 48,
+            passage: '王老师上课非常有趣，他经常用讲故事的方式来讲新知识，同学们都很喜欢上他的课。在他的课上，大家不仅学到了知识，还感受到了学习的快乐。',
+            question: '★ 王老师的课受欢迎的原因是：',
+            options: {
+              A: '知识不太多',
+              B: '考试很简单',
+              C: '要求比较低',
+              D: '课堂有意思',
+            },
+            answer: 'D',
+            explanation: '文段开篇即说明“王老师上课非常有趣，他经常用讲故事的方式来讲新知识，同学们都很喜欢上他的课”，对应 D（课堂有意思）。',
+          },
+          {
+            id: 49,
+            passage: '你听说过“笨鸟先飞”这句话吗？意思是如果你觉得自己能力差，就要比别人先行动。其实，不管能力怎么样，提前准备、多努力总是好的，这样可以让自己离成功更近一步。',
+            question: '★ “笨鸟先飞”这句话告诉我们要：',
+            options: {
+              A: '知道自己笨',
+              B: '比别人早准备',
+              C: '先试试再决定',
+              D: '选择简单的事',
+            },
+            answer: 'B',
+            explanation: '文中解释“笨鸟先飞”就是要比别人先行动，“提前准备、多努力总是好的”，对应 B（比别人早准备）。',
+          },
+          {
+            id: 50,
+            passage: '地铁上常常能看到有人戴着耳机听音乐或者看视频，这样做可以让自己在路上的时间不那么无聊。但是要注意把声音开小一些，否则可能会影响听力。',
+            question: '★ 戴耳机坐地铁时应该注意什么？',
+            options: {
+              A: '不要错过车站',
+              B: '不要一直看手机',
+              C: '不要影响别人',
+              D: '声音不要开太大',
+            },
+            answer: 'D',
+            explanation: '文段最后一句明确指出“但是要注意把声音开小一些，否则可能会影响听力”，对应 D（声音不要开太大）。',
+          },
+        ],
+      },
+      {
+        groupId: 'G4',
+        sectionCode: 'PART2',
+        partTitle: '第二部分：阅读理解 · 短文多题（第 51—52 题）',
+        instruction: '阅读下面短文，回答第 51—52 题。',
+        sharedPassage: '现在很多图书馆除了可以借书，还可以做很多别的事情。比如，有的图书馆里有咖啡馆，可以一边喝咖啡一边看书；还有的图书馆会举行各种活动，这样能吸引更多的人走进那里。这些变化让图书馆成了人们可以交流的好地方。',
+        questions: [
+          {
+            id: 51,
+            question: '★ 现在在图书馆还可以：',
+            options: {
+              A: '教外语',
+              B: '踢足球',
+              C: '办活动',
+              D: '打电话',
+            },
+            answer: 'C',
+            explanation: '短文提到“有的图书馆里有咖啡馆……还有的图书馆会举行各种活动”，故选 C（办活动）。',
+          },
+          {
+            id: 52,
+            question: '★ 图书馆的这些变化有什么好处？',
+            options: {
+              A: '借书更方便了',
+              B: '吸引更多人去',
+              C: '咖啡更好喝了',
+              D: '书变得更多了',
+            },
+            answer: 'B',
+            explanation: '文中直接指出“这样能吸引更多的人走进那里”，对应 B（吸引更多人去）。',
+          },
+        ],
+      },
+      {
+        groupId: 'G5',
+        sectionCode: 'PART2',
+        partTitle: '第二部分：阅读理解 · 短文多题（第 53—54 题）',
+        instruction: '阅读下面短文，回答第 53—54 题。',
+        sharedPassage: '科学家发现，养狗对人的健康有好处。养狗的人每天都要带狗出门活动，这样他们的运动量增加了，身体也更健康了。而且，和狗在一起的时候，人会感到放松，压力也会变小。所以，如果你有条件的话，养一只狗可能是个不错的选择。',
+        questions: [
+          {
+            id: 53,
+            question: '★ 养狗能让人：',
+            options: {
+              A: '吃得多',
+              B: '睡得香',
+              C: '少吃药',
+              D: '多运动',
+            },
+            answer: 'D',
+            explanation: '文中提到“养狗的人每天都要带狗出门活动，这样他们的运动量增加了”，对应 D（多运动）。',
+          },
+          {
+            id: 54,
+            question: '★ 和狗在一起时，人们的感觉是：',
+            options: {
+              A: '轻松',
+              B: '紧张',
+              C: '激动',
+              D: '着急',
+            },
+            answer: 'A',
+            explanation: '文中指出“和狗在一起的时候，人会感到放松，压力也会变小”，“放松、压力小”对应 A（轻松）。',
+          },
+        ],
+      },
+      {
+        groupId: 'G6',
+        sectionCode: 'PART2',
+        partTitle: '第二部分：阅读理解 · 短文多题（第 55—57 题）',
+        instruction: '阅读下面短文，回答第 55—57 题。',
+        sharedPassage: '颜色会影响人的心情。比如，蓝色会让人感到安静、放松，所以一些酒店的房间会用蓝色的灯光。红色会让人兴奋，很多牌子的运动鞋都喜欢用红色。黄色能让人感到温暖、快乐，餐厅里使用黄色可以让客人心情好，吃得更多。了解了这些，我们在设计住房或者穿衣服的时候，就可以选择适合的颜色。',
+        questions: [
+          {
+            id: 55,
+            question: '★ 蓝色会让人有什么感觉？',
+            options: {
+              A: '快乐',
+              B: '兴奋',
+              C: '紧张',
+              D: '安静',
+            },
+            answer: 'D',
+            explanation: '短文第二句明确指出“蓝色会让人感到安静、放松”，故选 D（安静）。',
+          },
+          {
+            id: 56,
+            question: '★ 运动鞋很多牌子喜欢用红色，是因为红色：',
+            options: {
+              A: '比较漂亮',
+              B: '让人兴奋',
+              C: '价格便宜',
+              D: '适合跑步',
+            },
+            answer: 'B',
+            explanation: '短文第三句明确说明“红色会让人兴奋，很多牌子的运动鞋都喜欢用红色”，故选 B（让人兴奋）。',
+          },
+          {
+            id: 57,
+            question: '★ 这段话主要想告诉我们：',
+            options: {
+              A: '蓝色不适合做运动鞋的颜色',
+              B: '人的心情会受颜色的影响',
+              C: '睡觉的房间应该选择用黄色',
+              D: '选择合适的颜色并不容易',
+            },
+            answer: 'B',
+            explanation: '短文首句即点明中心主旨“颜色会影响人的心情”，随后分述蓝、红、黄三种颜色对情绪的作用，故选 B。',
+          },
+        ],
+      },
+      {
+        groupId: 'G7',
+        sectionCode: 'PART3',
+        partTitle: '第三部分：选句填空（第 58—60 题）',
+        instruction: '请选出最合适的句子填入短文中的（58）—（60）处。',
+        clozePassageParts: [
+          '到了饭店后，你还会叫服务员来点菜吗？现在你去一些饭店，坐下后，扫一下桌上的二维码，手机上就会出现菜单。',
+          { blankId: 58 },
+          '，直接点就行。而且，点了多少钱的菜，手机上看得清清楚楚，',
+          { blankId: 59 },
+          '。不过，也有人还是习惯看着一大本菜单，让服务员站在旁边等着自己点菜，',
+          { blankId: 60 },
+          '。',
+        ],
+        sentencePool: {
+          A: '想吃什么自己选',
+          B: '觉得那种感觉更有在饭店吃饭的味道',
+          C: '不用担心最后结账时算错',
+        },
+        questions: [
+          {
+            id: 58,
+            question: '第（58）处应填入：',
+            answer: 'A',
+            explanation: '前句说“手机上就会出现菜单”，后接“直接点就行”，中间应说明自己在手机菜单上挑菜，故选 A（想吃什么自己选）。',
+          },
+          {
+            id: 59,
+            question: '第（59）处应填入：',
+            answer: 'C',
+            explanation: '前句说“点了多少钱的菜，手机上看得清清楚楚”，金额透明的好处就是 C（不用担心最后结账时算错）。',
+          },
+          {
+            id: 60,
+            question: '第（60）处应填入：',
+            answer: 'B',
+            explanation: '前文描述有人习惯让服务员在旁等着用纸质菜单点菜，后半句说明这样做的心理原因，即 B（觉得那种感觉更有在饭店吃饭的味道）。',
+          },
+        ],
+      },
+      {
+        groupId: 'G8',
+        sectionCode: 'PART3',
+        partTitle: '第三部分：选句填空（第 61—64 题）',
+        instruction: '请选出最合适的句子填入短文中的（61）—（64）处。',
+        clozePassageParts: [
+          '很多人觉得，学习外语一定要去国外，因为在那里每天都得用外语说话，学得更快。但其实，',
+          { blankId: 61 },
+          '，也能学好外语。比如现在有很多网站，可以跟着读单词、练对话。而且网上还有和外国人聊天儿的地方。',
+          { blankId: 62 },
+          '，可以互相教语言，互相学习。更重要的是，学习语言要有兴趣。如果你喜欢看外国电影、听外国歌曲，即使不去国外，',
+          { blankId: 63 },
+          '。当然，如果有机会去国外待一段时间更好，可以感受当地的文化，',
+          { blankId: 64 },
+          '。',
+        ],
+        sentencePool: {
+          A: '语言也会慢慢进步',
+          B: '在家用对方法',
+          C: '认识一些外国朋友',
+          D: '让学习变得更有意思',
+        },
+        questions: [
+          {
+            id: 61,
+            question: '第（61）处应填入：',
+            answer: 'B',
+            explanation: '前句说“一定要去国外”，转折“但其实”引出不去国外也能学好的条件，后文紧接介绍各类学习网站，故选 B（在家用对方法）。',
+          },
+          {
+            id: 62,
+            question: '第（62）处应填入：',
+            answer: 'C',
+            explanation: '前句说“网上还有和外国人聊天儿的地方”，后句接“可以互相教语言，互相学习”，中间衔接 C（认识一些外国朋友）最自然。',
+          },
+          {
+            id: 63,
+            question: '第（63）处应填入：',
+            answer: 'A',
+            explanation: '前句有假设关联词“即使不去国外”，后半句承接即使不出国也能取得的学习效果，即 A（语言也会慢慢进步）。',
+          },
+          {
+            id: 64,
+            question: '第（64）处应填入：',
+            answer: 'D',
+            explanation: '前句说去国外待一段时间“可以感受当地的文化”，进一步补充这样做的积极意义，即 D（让学习变得更有意思）。',
+          },
+        ],
+      },
+    ];
+
+    /**
+     * 扁平化全部 32 道题的索引列表，方便快速遍历、统计、定位与设置
+     */
+    const ALL_QUESTIONS = [];
+    QUESTION_GROUPS.forEach((group) => {
+      group.questions.forEach((q) => {
+        const optionPool = group.wordBank || group.sentencePool || q.options || {};
+        ALL_QUESTIONS.push({
+          ...q,
+          groupId: group.groupId,
+          sectionCode: group.sectionCode,
+          partTitle: group.partTitle,
+          sharedPassage: group.sharedPassage || q.passage || null,
+          clozePassageParts: group.clozePassageParts || null,
+          optionPool,
+        });
+      });
+    });
+
+    /**
+     * =========================================================================
+     * 2. 本地存储键名与状态初始化（独立前缀 hsk4_reading_v3_set3_）
+     * =========================================================================
+     */
+    const STORAGE_KEYS = {
+      ANSWERS: 'hsk4_reading_v3_set3_user_answers',
+      MISTAKES: 'hsk4_reading_v3_set3_mistakes',
+      KEY_MAP: 'hsk4_reading_v3_set3_answer_key',
+      EXPLANATIONS: 'hsk4_reading_v3_set3_explanations',
+      KEY_CUSTOMIZED: 'hsk4_reading_v3_set3_key_customized',
+      GRADED: 'hsk4_reading_v3_set3_is_graded',
+    };
+
+    function safeLoadJSON(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (err) {
+        return fallback;
+      }
+    }
+
+    function safeSaveJSON(key, value) {
+      try {
+        localStorage.setItem(key, JSON.stringify(value));
+      } catch (err) {
+        // 忽略隐私模式或配额异常
+      }
+    }
+
+    function getDefaultAnswerKey() {
+      const map = {};
+      ALL_QUESTIONS.forEach((q) => {
+        map[q.id] = q.answer;
+      });
+      return map;
+    }
+
+    function getDefaultExplanations() {
+      const map = {};
+      ALL_QUESTIONS.forEach((q) => {
+        map[q.id] = q.explanation;
+      });
+      return map;
+    }
+
+    let userAnswers = safeLoadJSON(STORAGE_KEYS.ANSWERS, {});
+    let mistakesBook = safeLoadJSON(STORAGE_KEYS.MISTAKES, {});
+    let isKeyCustomized = Boolean(safeLoadJSON(STORAGE_KEYS.KEY_CUSTOMIZED, false));
+
+    let answerKey = (() => {
+      const saved = safeLoadJSON(STORAGE_KEYS.KEY_MAP, null);
+      const defaults = getDefaultAnswerKey();
+      if (!saved || typeof saved !== 'object') return defaults;
+      const merged = { ...defaults };
+      ALL_QUESTIONS.forEach((q) => {
+        const validLetters = Object.keys(q.optionPool);
+        if (validLetters.includes(saved[q.id])) {
+          merged[q.id] = saved[q.id];
+        }
+      });
+      return merged;
+    })();
+
+    let explanationMap = (() => {
+      const saved = safeLoadJSON(STORAGE_KEYS.EXPLANATIONS, null);
+      const defaults = getDefaultExplanations();
+      if (!saved || typeof saved !== 'object') return defaults;
+      return { ...defaults, ...saved };
+    })();
+
+    let isGraded = Boolean(safeLoadJSON(STORAGE_KEYS.GRADED, false));
+    let onlyShowWrongInExam = false;
+
+    /**
+     * =========================================================================
+     * 3. 40 分钟阅读倒计时控制器
+     * =========================================================================
+     */
+    const DEFAULT_SECONDS = 40 * 60;
+    let remainingSeconds = DEFAULT_SECONDS;
+    let timerInterval = null;
+
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function updateTimerUI() {
+      const display = document.getElementById('timer-display');
+      const btn = document.getElementById('timer-toggle-btn');
+      if (display) {
+        display.textContent = formatTime(remainingSeconds);
+        if (remainingSeconds <= 300) {
+          display.className = 'text-xs sm:text-sm font-bold text-rose-600 tabular-nums px-1';
+        } else {
+          display.className = 'text-xs sm:text-sm font-bold text-slate-800 tabular-nums px-1';
+        }
+      }
+      if (btn) {
+        btn.textContent = timerInterval ? '暂停' : (remainingSeconds < DEFAULT_SECONDS && remainingSeconds > 0 ? '继续' : '开始计时');
+        btn.className = timerInterval
+          ? 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-amber-600 hover:bg-amber-700 text-white transition'
+          : 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white transition';
+      }
+    }
+
+    function toggleExamTimer() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        updateTimerUI();
+        return;
+      }
+      if (remainingSeconds <= 0) {
+        remainingSeconds = DEFAULT_SECONDS;
+      }
+      timerInterval = setInterval(() => {
+        remainingSeconds--;
+        if (remainingSeconds <= 0) {
+          remainingSeconds = 0;
+          clearInterval(timerInterval);
+          timerInterval = null;
+          updateTimerUI();
+          if (!isGraded) {
+            submitAndGradeExam();
+          }
+          return;
+        }
+        updateTimerUI();
+      }, 1000);
+      updateTimerUI();
+    }
+
+    function resetExamTimer() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+      remainingSeconds = DEFAULT_SECONDS;
+      updateTimerUI();
+    }
+
+    /**
+     * =========================================================================
+     * 4. 视图切换与状态徽章更新
+     * =========================================================================
+     */
+    function switchTab(tabName) {
+      const views = {
+        exam: document.getElementById('view-exam'),
+        mistakes: document.getElementById('view-mistakes'),
+        settings: document.getElementById('view-settings'),
+      };
+      const tabs = {
+        exam: document.getElementById('tab-exam'),
+        mistakes: document.getElementById('tab-mistakes'),
+        settings: document.getElementById('tab-settings'),
+      };
+
+      Object.keys(views).forEach((key) => {
+        if (views[key]) {
+          views[key].classList.toggle('hidden', key !== tabName);
+        }
+        if (tabs[key]) {
+          if (key === tabName) {
+            tabs[key].className =
+              'tab-btn flex-1 sm:flex-initial px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center justify-center gap-1.5 bg-white text-blue-700 shadow-xs';
+          } else {
+            tabs[key].className =
+              'tab-btn flex-1 sm:flex-initial px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center justify-center gap-1.5 text-slate-600 hover:text-slate-900';
+          }
+        }
+      });
+
+      if (tabName === 'mistakes') {
+        renderMistakesBook();
+      } else if (tabName === 'settings') {
+        renderAnswerKeySettings();
+      } else if (tabName === 'exam') {
+        renderQuestionsAndNav();
+      }
+    }
+
+    function updateKeyStatusBadge() {
+      const pill = document.getElementById('key-status-pill');
+      if (!pill) return;
+      if (isKeyCustomized) {
+        pill.textContent = '已自定义答案与解析';
+        pill.className =
+          'shrink-0 inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800 border border-blue-300';
+      } else {
+        pill.textContent = '内置标准答案与解析';
+        pill.className =
+          'shrink-0 inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800 border border-emerald-300';
+      }
+    }
+
+    function updateMistakeBadge() {
+      const count = Object.keys(mistakesBook).length;
+      const badge = document.getElementById('mistake-badge');
+      const label = document.getElementById('mistakes-count-label');
+      if (badge) badge.textContent = String(count);
+      if (label) label.textContent = `${count} 道错题`;
+    }
+
+    /**
+     * =========================================================================
+     * 5. 在线做题渲染、交互式填空预览、自动批改与错题收录
+     * =========================================================================
+     */
+    function renderInlineBlank(qid, wordText) {
+      const chosen = userAnswers[qid] || null;
+      const correct = answerKey[qid];
+      if (!chosen) {
+        return `<span class="inline-flex items-center justify-center min-w-[4.5rem] px-2.5 py-0.5 mx-1 rounded-lg border-b-2 border-blue-400 bg-blue-50/70 text-blue-700 font-bold text-xs sm:text-sm">（ ${qid} ）</span>`;
+      }
+
+      if (!isGraded) {
+        return `<span class="inline-flex items-center justify-center px-2.5 py-0.5 mx-1 rounded-lg bg-blue-600 text-white font-bold text-xs sm:text-sm shadow-2xs">${chosen}. ${escapeHTML(wordText)}</span>`;
+      }
+
+      if (chosen === correct) {
+        return `<span class="inline-flex items-center justify-center px-2.5 py-0.5 mx-1 rounded-lg bg-emerald-600 text-white font-bold text-xs sm:text-sm">${chosen}. ${escapeHTML(wordText)} ✓</span>`;
+      }
+
+      return `<span class="inline-flex items-center justify-center px-2.5 py-0.5 mx-1 rounded-lg bg-rose-600 text-white font-bold text-xs sm:text-sm line-through decoration-white/80">${chosen}. ${escapeHTML(wordText)}</span>`;
+    }
+
+    function renderQuestionsAndNav() {
+      const container = document.getElementById('questions-container');
+      const navGrid = document.getElementById('question-nav-grid');
+      container.innerHTML = '';
+      navGrid.innerHTML = '';
+
+      let answeredCount = 0;
+
+      // 1. 渲染 32 题题号导航矩阵（第 33–64 题）
+      ALL_QUESTIONS.forEach((q) => {
+        const chosen = userAnswers[q.id] || null;
+        const correct = answerKey[q.id];
+        if (chosen) answeredCount++;
+
+        const isCorrect = isGraded && chosen === correct;
+        const isWrong = isGraded && chosen !== correct;
+
+        const navBtn = document.createElement('button');
+        navBtn.type = 'button';
+        navBtn.textContent = String(q.id);
+        navBtn.onclick = () => {
+          const card = document.getElementById(`q-card-${q.id}`);
+          if (card) {
+            card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }
+        };
+
+        let navClass = 'h-8 rounded-lg text-xs font-bold transition border tabular-nums ';
+        if (isCorrect) {
+          navClass += 'bg-emerald-500 text-white border-emerald-600';
+        } else if (isWrong) {
+          navClass += 'bg-rose-500 text-white border-rose-600';
+        } else if (chosen) {
+          navClass += 'bg-blue-600 text-white border-blue-700';
+        } else {
+          navClass += 'bg-white text-slate-600 border-slate-200 hover:bg-slate-100';
+        }
+        navBtn.className = navClass;
+        navGrid.appendChild(navBtn);
+      });
+
+      // 更新顶部与卡片进度计数
+      const progressText = `已答 ${answeredCount} / ${ALL_QUESTIONS.length} 题`;
+      const counterEl = document.getElementById('answered-counter');
+      const headerPillEl = document.getElementById('header-progress-pill');
+      if (counterEl) counterEl.textContent = progressText;
+      if (headerPillEl) headerPillEl.textContent = progressText;
+
+      // 2. 按题组渲染试卷卡片
+      QUESTION_GROUPS.forEach((group) => {
+        // 若开启“仅看错题”，检查该组是否有错题
+        const visibleQuestions = group.questions.filter((q) => {
+          if (!isGraded || !onlyShowWrongInExam) return true;
+          const chosen = userAnswers[q.id] || null;
+          return chosen !== answerKey[q.id];
+        });
+
+        if (visibleQuestions.length === 0) return;
+
+        const groupSection = document.createElement('section');
+        groupSection.className = 'bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden';
+
+        // 题组头部标题与说明
+        let groupHeaderHTML = `
+          <div class="bg-slate-50/90 border-b border-slate-200 px-4 sm:px-6 py-4 space-y-2.5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5">
+              <h3 class="text-base sm:text-lg font-bold text-slate-900">${escapeHTML(group.partTitle)}</h3>
+              <span class="text-xs font-medium text-slate-500">${escapeHTML(group.instruction)}</span>
+            </div>
+        `;
+
+        // 若有共享词库（第 33–37 题，第 38–42 题）
+        if (group.wordBank) {
+          const bankItemsHTML = Object.entries(group.wordBank)
+            .map(([letter, word]) => {
+              const isUsedInGroup = group.questions.some((gq) => userAnswers[gq.id] === letter);
+              const pillCls = isUsedInGroup
+                ? 'bg-blue-50 border-blue-300 text-blue-800'
+                : 'bg-white border-slate-200 text-slate-800';
+              return `
+                <div class="px-3 py-1.5 rounded-xl border ${pillCls} flex items-center gap-2 text-xs sm:text-sm font-medium shadow-2xs">
+                  <span class="w-5 h-5 rounded-md bg-slate-800 text-white text-xs font-bold flex items-center justify-center shrink-0">${letter}</span>
+                  <span>${escapeHTML(word)}</span>
+                </div>
+              `;
+            })
+            .join('');
+
+          groupHeaderHTML += `
+            <div class="pt-1">
+              <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2">
+                ${bankItemsHTML}
+              </div>
+              ${
+                group.example
+                  ? `<div class="mt-3 px-3.5 py-2.5 rounded-xl bg-amber-50/80 border border-amber-200/80 text-xs sm:text-sm text-amber-950 whitespace-pre-line leading-relaxed">${escapeHTML(group.example)}</div>`
+                  : ''
+              }
+            </div>
+          `;
+        } else if (group.example) {
+          groupHeaderHTML += `
+            <div class="mt-1 px-3.5 py-2.5 rounded-xl bg-amber-50/80 border border-amber-200/80 text-xs sm:text-sm text-amber-950 whitespace-pre-line leading-relaxed">${escapeHTML(group.example)}</div>
+          `;
+        }
+
+        // 若有共享阅读短文（第 51–52, 53–54, 55–57 题）
+        if (group.sharedPassage) {
+          groupHeaderHTML += `
+            <div class="mt-2 p-4 rounded-xl bg-white border border-slate-200/90 text-sm sm:text-base text-slate-800 leading-relaxed indent-8 shadow-2xs">
+              ${escapeHTML(group.sharedPassage)}
+            </div>
+          `;
+        }
+
+        // 若有选句填空完形短文（第 58–60, 61–64 题）
+        if (group.clozePassageParts && group.sentencePool) {
+          const renderedCloze = group.clozePassageParts
+            .map((part) => {
+              if (typeof part === 'string') return escapeHTML(part);
+              const qid = part.blankId;
+              const chosen = userAnswers[qid];
+              const sentenceText = chosen ? group.sentencePool[chosen] : '';
+              return renderInlineBlank(qid, sentenceText);
+            })
+            .join('');
+
+          const poolHTML = Object.entries(group.sentencePool)
+            .map(([letter, text]) => `
+              <div class="p-2.5 rounded-xl bg-white border border-slate-200/90 flex items-start gap-2.5 text-xs sm:text-sm text-slate-800">
+                <span class="w-6 h-6 rounded-md bg-blue-600 text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">${letter}</span>
+                <span class="leading-snug">${escapeHTML(text)}</span>
+              </div>
+            `)
+            .join('');
+
+          groupHeaderHTML += `
+            <div class="mt-2 space-y-3">
+              <div class="p-4 rounded-xl bg-white border border-slate-200/90 text-sm sm:text-base text-slate-800 leading-loose indent-8 whitespace-pre-line shadow-2xs">
+                ${renderedCloze}
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                ${poolHTML}
+              </div>
+            </div>
+          `;
+        }
+
+        groupHeaderHTML += `</div>`;
+
+        // 渲染该组内的每一道小题
+        const questionsBody = document.createElement('div');
+        questionsBody.className = 'divide-y divide-slate-100';
+
+        visibleQuestions.forEach((q) => {
+          const chosen = userAnswers[q.id] || null;
+          const correct = answerKey[q.id];
+          const isCorrect = isGraded && chosen === correct;
+          const isWrong = isGraded && chosen !== correct;
+
+          const qItem = document.createElement('article');
+          qItem.id = `q-card-${q.id}`;
+          let itemBg = 'bg-white';
+          if (isCorrect) itemBg = 'bg-emerald-50/20';
+          if (isWrong) itemBg = 'bg-rose-50/25';
+          qItem.className = `p-4 sm:p-6 transition ${itemBg}`;
+
+          let statusBadgeHTML = '';
+          if (isGraded) {
+            if (isCorrect) {
+              statusBadgeHTML = `<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">回答正确</span>`;
+            } else if (!chosen) {
+              statusBadgeHTML = `<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-100 text-rose-800">未作答 · 参考 ${correct}</span>`;
+            } else {
+              statusBadgeHTML = `<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-100 text-rose-800">回答错误 · 参考 ${correct}</span>`;
+            }
+          }
+
+          // 构建题干 HTML
+          let stemHTML = '';
+          if (group.wordBank) {
+            const chosenWord = chosen ? group.wordBank[chosen] : '';
+            const inlineBlank = renderInlineBlank(q.id, chosenWord);
+            if (q.dialogue) {
+              const lineA = q.lineA_Before !== undefined
+                ? `${escapeHTML(q.lineA_Before)}${inlineBlank}${escapeHTML(q.lineA_After)}`
+                : escapeHTML(q.lineA);
+              const lineB = q.lineB_Before !== undefined
+                ? `${escapeHTML(q.lineB_Before)}${inlineBlank}${escapeHTML(q.lineB_After)}`
+                : escapeHTML(q.lineB);
+              stemHTML = `
+                <div class="space-y-1.5 text-sm sm:text-base text-slate-800 leading-relaxed">
+                  <p><span class="font-bold text-slate-500 mr-1.5">A：</span>${lineA}</p>
+                  <p><span class="font-bold text-slate-500 mr-1.5">B：</span>${lineB}</p>
+                </div>
+              `;
+            } else {
+              stemHTML = `
+                <p class="text-sm sm:text-base text-slate-800 leading-relaxed">
+                  ${escapeHTML(q.stemBefore)}${inlineBlank}${escapeHTML(q.stemAfter)}
+                </p>
+              `;
+            }
+          } else if (q.passage) {
+            stemHTML = `
+              <div class="space-y-2.5">
+                <p class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 text-sm sm:text-base text-slate-800 leading-relaxed indent-8">
+                  ${escapeHTML(q.passage)}
+                </p>
+                <p class="text-sm sm:text-base font-bold text-slate-900">${escapeHTML(q.question)}</p>
+              </div>
+            `;
+          } else {
+            stemHTML = `<p class="text-sm sm:text-base font-bold text-slate-900">${escapeHTML(q.question)}</p>`;
+          }
+
+          // 构建选项按钮 HTML
+          const optionPool = group.wordBank || group.sentencePool || q.options || {};
+          const optionLetters = Object.keys(optionPool);
+          const gridColsClass =
+            group.wordBank
+              ? 'grid-cols-2 sm:grid-cols-3 md:grid-cols-6'
+              : 'grid-cols-1 sm:grid-cols-2';
+
+          const optionsHTML = optionLetters
+            .map((letter) => {
+              const text = optionPool[letter];
+              const isSelected = chosen === letter;
+              const isAnswerOption = isGraded && correct === letter;
+              const isWrongSelected = isGraded && isSelected && chosen !== correct;
+
+              let optStyle =
+                'border-slate-200 bg-slate-50/70 hover:bg-blue-50/70 hover:border-blue-300 text-slate-800';
+              let badgeStyle = 'bg-white text-slate-700 border-slate-300';
+
+              if (isGraded) {
+                if (isAnswerOption) {
+                  optStyle = 'border-emerald-400 bg-emerald-50/90 text-emerald-950 font-semibold';
+                  badgeStyle = 'bg-emerald-600 text-white border-emerald-600';
+                } else if (isWrongSelected) {
+                  optStyle = 'border-rose-400 bg-rose-50/90 text-rose-950';
+                  badgeStyle = 'bg-rose-600 text-white border-rose-600';
+                } else {
+                  optStyle = 'border-slate-200/80 bg-white text-slate-600 opacity-85';
+                }
+              } else if (isSelected) {
+                optStyle = 'border-blue-500 bg-blue-50/90 text-blue-950 font-semibold ring-1 ring-blue-300';
+                badgeStyle = 'bg-blue-600 text-white border-blue-600';
+              }
+
+              return `
+                <button
+                  type="button"
+                  onclick="selectOption(${q.id}, '${letter}')"
+                  class="text-left p-2.5 sm:p-3 rounded-xl border ${optStyle} transition flex items-center gap-2.5 text-xs sm:text-sm"
+                >
+                  <span class="w-6 h-6 rounded-md border ${badgeStyle} font-bold flex items-center justify-center shrink-0 text-xs">
+                    ${letter}
+                  </span>
+                  <span class="flex-1 leading-snug">${escapeHTML(text)}</span>
+                </button>
+              `;
+            })
+            .join('');
+
+          // 交卷后显示解析
+          const currentExp = explanationMap[q.id] || q.explanation || '';
+          const explanationHTML = isGraded
+            ? `
+              <div class="mt-3 p-3 rounded-xl bg-slate-50 border border-slate-200/90 text-xs sm:text-sm leading-relaxed text-slate-700">
+                <span class="font-bold text-blue-800">【解析】</span>${escapeHTML(currentExp)}
+              </div>
+            `
+            : '';
+
+          qItem.innerHTML = `
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <div class="flex items-center gap-2">
+                <span class="w-8 h-8 rounded-xl bg-slate-900 text-white text-sm font-bold flex items-center justify-center tabular-nums">
+                  ${q.id}
+                </span>
+                <span class="text-xs font-semibold text-slate-500">第 ${q.id} 题</span>
+              </div>
+              ${statusBadgeHTML}
+            </div>
+            <div class="mb-3.5">${stemHTML}</div>
+            <div class="grid ${gridColsClass} gap-2.5">
+              ${optionsHTML}
+            </div>
+            ${explanationHTML}
+          `;
+
+          questionsBody.appendChild(qItem);
+        });
+
+        groupSection.innerHTML = groupHeaderHTML;
+        groupSection.appendChild(questionsBody);
+        container.appendChild(groupSection);
+      });
+    }
+
+    function selectOption(questionId, letter) {
+      userAnswers[questionId] = letter;
+      safeSaveJSON(STORAGE_KEYS.ANSWERS, userAnswers);
+      renderQuestionsAndNav();
+    }
+
+    function jumpToFirstUnanswered() {
+      const target = ALL_QUESTIONS.find((q) => !userAnswers[q.id]);
+      const statusEl = document.getElementById('bottom-status-text');
+      if (!target) {
+        if (statusEl) {
+          statusEl.textContent = '太棒了！全部 32 道阅读题均已完成作答，可以点击提交批改。';
+          statusEl.className = 'text-xs sm:text-sm text-emerald-700 font-medium';
+        }
+        return;
+      }
+      const el = document.getElementById(`q-card-${target.id}`);
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        el.classList.add('ring-2', 'ring-blue-400');
+        setTimeout(() => el.classList.remove('ring-2', 'ring-blue-400'), 1200);
+      }
+    }
+
+    function submitAndGradeExam() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        updateTimerUI();
+      }
+
+      let correctCount = 0;
+      let wrongCount = 0;
+      let unansweredCount = 0;
+      const nowStr = new Date().toLocaleString('zh-CN', { hour12: false });
+
+      ALL_QUESTIONS.forEach((q) => {
+        const chosen = userAnswers[q.id] || null;
+        const correct = answerKey[q.id];
+
+        if (!chosen) {
+          unansweredCount++;
+          wrongCount++;
+          mistakesBook[q.id] = {
+            questionId: q.id,
+            wrongChoice: '未作答',
+            correctAnswer: correct,
+            updatedAt: nowStr,
+            note: mistakesBook[q.id]?.note || '',
+            retryChoice: null,
+            retryCorrect: null,
+          };
+        } else if (chosen === correct) {
+          correctCount++;
+        } else {
+          wrongCount++;
+          mistakesBook[q.id] = {
+            questionId: q.id,
+            wrongChoice: chosen,
+            correctAnswer: correct,
+            updatedAt: nowStr,
+            note: mistakesBook[q.id]?.note || '',
+            retryChoice: null,
+            retryCorrect: null,
+          };
+        }
+      });
+
+      isGraded = true;
+      safeSaveJSON(STORAGE_KEYS.GRADED, true);
+      safeSaveJSON(STORAGE_KEYS.MISTAKES, mistakesBook);
+
+      updateMistakeBadge();
+      renderGradeSummary(correctCount, wrongCount, unansweredCount);
+      renderQuestionsAndNav();
+
+      const banner = document.getElementById('grade-summary-banner');
+      if (banner) {
+        banner.classList.remove('hidden');
+        banner.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    }
+
+    function renderGradeSummary(correctCount, wrongCount, unansweredCount) {
+      const total = ALL_QUESTIONS.length;
+      const accuracy = Math.round((correctCount / total) * 100);
+      document.getElementById('score-number').textContent = String(correctCount);
+      document.getElementById('score-accuracy').textContent = `正确率 ${accuracy}%`;
+      document.getElementById('score-detail').textContent =
+        `答对 ${correctCount} 题，答错 ${wrongCount} 题（其中未作答 ${unansweredCount} 题）。错题已自动加入错题本。`;
+
+      const titleEl = document.getElementById('score-title');
+      if (accuracy >= 85) {
+        titleEl.textContent = '阅读理解表现非常优秀！';
+      } else if (accuracy >= 60) {
+        titleEl.textContent = '批改完成，继续巩固薄弱题型！';
+      } else {
+        titleEl.textContent = '批改完成，建议进入错题本逐题精读复习';
+      }
+    }
+
+    function toggleOnlyWrongFilter() {
+      onlyShowWrongInExam = !onlyShowWrongInExam;
+      const btn = document.getElementById('filter-wrong-btn');
+      if (btn) {
+        btn.textContent = onlyShowWrongInExam ? '显示全部 32 题' : '仅看错题';
+      }
+      renderQuestionsAndNav();
+    }
+
+    function resetExamAttempt() {
+      userAnswers = {};
+      isGraded = false;
+      onlyShowWrongInExam = false;
+      safeSaveJSON(STORAGE_KEYS.ANSWERS, {});
+      safeSaveJSON(STORAGE_KEYS.GRADED, false);
+
+      const banner = document.getElementById('grade-summary-banner');
+      if (banner) banner.classList.add('hidden');
+      const filterBtn = document.getElementById('filter-wrong-btn');
+      if (filterBtn) filterBtn.textContent = '仅看错题';
+
+      renderQuestionsAndNav();
+    }
+
+    /**
+     * =========================================================================
+     * 6. 错题本渲染、原题重练、个人笔记与管理
+     * =========================================================================
+     */
+    function buildQuestionContextHTML(q) {
+      if (q.dialogue) {
+        const lineA = q.lineA_Before !== undefined
+          ? `${escapeHTML(q.lineA_Before)}（ ____ ）${escapeHTML(q.lineA_After)}`
+          : escapeHTML(q.lineA);
+        const lineB = q.lineB_Before !== undefined
+          ? `${escapeHTML(q.lineB_Before)}（ ____ ）${escapeHTML(q.lineB_After)}`
+          : escapeHTML(q.lineB);
+        return `
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-1 text-xs sm:text-sm text-slate-800 leading-relaxed">
+            <p><span class="font-bold text-slate-500">A：</span>${lineA}</p>
+            <p><span class="font-bold text-slate-500">B：</span>${lineB}</p>
+          </div>
+        `;
+      }
+      if (q.stemBefore !== undefined) {
+        return `
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 text-xs sm:text-sm text-slate-800 leading-relaxed">
+            ${escapeHTML(q.stemBefore)}（ ____ ）${escapeHTML(q.stemAfter)}
+          </div>
+        `;
+      }
+      if (q.sharedPassage) {
+        return `
+          <div class="space-y-2">
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 text-xs sm:text-sm text-slate-700 leading-relaxed indent-7">
+              ${escapeHTML(q.sharedPassage)}
+            </div>
+            <p class="text-xs sm:text-sm font-bold text-slate-900">${escapeHTML(q.question)}</p>
+          </div>
+        `;
+      }
+      if (q.clozePassageParts) {
+        const textWithBlank = q.clozePassageParts
+          .map((part) => {
+            if (typeof part === 'string') return escapeHTML(part);
+            if (part.blankId === q.id) {
+              return `<span class="px-2 py-0.5 mx-0.5 rounded bg-rose-100 text-rose-800 font-bold">（${part.blankId}）_______</span>`;
+            }
+            return `<span class="text-slate-500 font-semibold">（${part.blankId}）____</span>`;
+          })
+          .join('');
+        return `
+          <div class="space-y-2">
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 text-xs sm:text-sm text-slate-800 leading-loose indent-7 whitespace-pre-line">
+              ${textWithBlank}
+            </div>
+            <p class="text-xs sm:text-sm font-bold text-slate-900">${escapeHTML(q.question)}</p>
+          </div>
+        `;
+      }
+      return `<p class="text-xs sm:text-sm font-bold text-slate-900">${escapeHTML(q.question || '')}</p>`;
+    }
+
+    function renderMistakesBook() {
+      const listEl = document.getElementById('mistakes-list');
+      const emptyEl = document.getElementById('mistakes-empty');
+      const filterSelect = document.getElementById('mistake-section-filter');
+      const filterVal = filterSelect ? filterSelect.value : 'ALL';
+
+      updateMistakeBadge();
+
+      const ids = Object.keys(mistakesBook)
+        .map(Number)
+        .sort((a, b) => a - b)
+        .filter((qid) => {
+          if (filterVal === 'ALL') return true;
+          const q = ALL_QUESTIONS.find((item) => item.id === qid);
+          return q && q.sectionCode === filterVal;
+        });
+
+      if (ids.length === 0) {
+        listEl.innerHTML = '';
+        emptyEl.classList.remove('hidden');
+        return;
+      }
+
+      emptyEl.classList.add('hidden');
+      listEl.innerHTML = '';
+
+      ids.forEach((qid) => {
+        const q = ALL_QUESTIONS.find((item) => item.id === qid);
+        const rec = mistakesBook[qid];
+        if (!q || !rec) return;
+
+        const currentRefAns = answerKey[qid] || rec.correctAnswer;
+        const currentExp = explanationMap[qid] || q.explanation || '';
+        const card = document.createElement('div');
+        card.className = 'bg-white rounded-2xl border border-slate-200 shadow-xs p-4 sm:p-5 space-y-4';
+
+        let retryFeedbackHTML = '';
+        if (rec.retryChoice) {
+          if (rec.retryCorrect) {
+            retryFeedbackHTML = `
+              <div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs sm:text-sm text-emerald-800 font-medium">
+                本次重练选择了 <strong>${rec.retryChoice}</strong>，回答正确！若已掌握可点击右上角「已掌握 / 移除」。
+              </div>
+            `;
+          } else {
+            retryFeedbackHTML = `
+              <div class="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-xs sm:text-sm text-rose-800 font-medium">
+                本次重练选择了 <strong>${rec.retryChoice}</strong>，仍不正确（参考答案：<strong>${currentRefAns}</strong>），请结合下方解析再理解一遍。
+              </div>
+            `;
+          }
+        }
+
+        const optionLetters = Object.keys(q.optionPool);
+        const optionsHTML = optionLetters
+          .map((letter) => {
+            const isRetryPicked = rec.retryChoice === letter;
+            const isRef = currentRefAns === letter;
+            let btnClass = 'border-slate-200 bg-slate-50 hover:bg-blue-50 hover:border-blue-300 text-slate-800';
+            if (rec.retryChoice) {
+              if (isRef) {
+                btnClass = 'border-emerald-400 bg-emerald-50 text-emerald-950 font-semibold';
+              } else if (isRetryPicked) {
+                btnClass = 'border-rose-400 bg-rose-50 text-rose-950';
+              }
+            }
+            return `
+              <button
+                type="button"
+                onclick="retryMistakeOption(${qid}, '${letter}')"
+                class="text-left p-2.5 rounded-xl border ${btnClass} transition flex items-center gap-2.5 text-xs sm:text-sm"
+              >
+                <span class="w-6 h-6 rounded-md bg-white border border-slate-300 font-bold flex items-center justify-center shrink-0">
+                  ${letter}
+                </span>
+                <span class="flex-1">${escapeHTML(q.optionPool[letter])}</span>
+              </button>
+            `;
+          })
+          .join('');
+
+        card.innerHTML = `
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-100">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="w-8 h-8 rounded-xl bg-rose-600 text-white text-sm font-bold flex items-center justify-center tabular-nums">
+                ${qid}
+              </span>
+              <span class="font-bold text-slate-900 text-sm sm:text-base">第 ${qid} 题</span>
+              <span class="text-xs px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-medium">
+                ${escapeHTML(q.partTitle.split('（')[0])}
+              </span>
+              <span class="text-xs px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200 font-medium">
+                上次作答：${escapeHTML(rec.wrongChoice)}
+              </span>
+              <span class="text-xs px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 font-medium">
+                参考答案：${escapeHTML(currentRefAns)}
+              </span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="text-xs text-slate-400">${escapeHTML(rec.updatedAt || '')}</span>
+              <button
+                type="button"
+                onclick="removeMistake(${qid})"
+                class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 transition"
+              >
+                已掌握 / 移除
+              </button>
+            </div>
+          </div>
+
+          <div class="exam-protected">
+            ${buildQuestionContextHTML(q)}
+          </div>
+
+          <div>
+            <p class="text-xs font-semibold text-slate-500 mb-2">点击选项进行原题重练：</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              ${optionsHTML}
+            </div>
+          </div>
+
+          ${retryFeedbackHTML}
+
+          <div class="p-3 rounded-xl bg-blue-50/70 border border-blue-200/80 text-xs sm:text-sm text-slate-700 leading-relaxed">
+            <strong class="text-blue-900">参考解析：</strong>${escapeHTML(currentExp)}
+          </div>
+
+          <div>
+            <label for="note-${qid}" class="block text-xs font-semibold text-slate-600 mb-1">
+              个人复习笔记 / 生词积累
+            </label>
+            <div class="flex gap-2">
+              <input
+                id="note-${qid}"
+                type="text"
+                value="${escapeAttr(rec.note || '')}"
+                placeholder="例如：记录固定搭配、关联词“不光……，也……”或生词意思..."
+                class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+              />
+              <button
+                type="button"
+                onclick="saveMistakeNote(${qid})"
+                class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800 hover:bg-slate-900 text-white transition shrink-0"
+              >
+                保存笔记
+              </button>
+            </div>
+          </div>
+        `;
+
+        listEl.appendChild(card);
+      });
+    }
+
+    function retryMistakeOption(qid, letter) {
+      if (!mistakesBook[qid]) return;
+      const correct = answerKey[qid] || mistakesBook[qid].correctAnswer;
+      mistakesBook[qid].retryChoice = letter;
+      mistakesBook[qid].retryCorrect = letter === correct;
+      safeSaveJSON(STORAGE_KEYS.MISTAKES, mistakesBook);
+      renderMistakesBook();
+    }
+
+    function saveMistakeNote(qid) {
+      const input = document.getElementById(`note-${qid}`);
+      if (!input || !mistakesBook[qid]) return;
+      mistakesBook[qid].note = input.value.trim();
+      safeSaveJSON(STORAGE_KEYS.MISTAKES, mistakesBook);
+      renderMistakesBook();
+    }
+
+    function removeMistake(qid) {
+      delete mistakesBook[qid];
+      safeSaveJSON(STORAGE_KEYS.MISTAKES, mistakesBook);
+      updateMistakeBadge();
+      renderMistakesBook();
+    }
+
+    function confirmClearMistakes() {
+      if (Object.keys(mistakesBook).length === 0) return;
+      document.getElementById('clear-mistakes-confirm').classList.remove('hidden');
+    }
+
+    function executeClearMistakes() {
+      mistakesBook = {};
+      safeSaveJSON(STORAGE_KEYS.MISTAKES, {});
+      document.getElementById('clear-mistakes-confirm').classList.add('hidden');
+      updateMistakeBadge();
+      renderMistakesBook();
+    }
+
+    /**
+     * =========================================================================
+     * 7. 答案与解析设置、批量导入/导出 (JSON)
+     * =========================================================================
+     */
+    function renderAnswerKeySettings() {
+      const grid = document.getElementById('answer-key-grid');
+      if (!grid) return;
+      grid.innerHTML = '';
+
+      ALL_QUESTIONS.forEach((q) => {
+        const currentAns = answerKey[q.id] || q.answer;
+        const currentExp = explanationMap[q.id] || q.explanation || '';
+        const validLetters = Object.keys(q.optionPool);
+
+        const row = document.createElement('div');
+        row.className = 'p-3.5 rounded-xl border border-slate-200 bg-slate-50/70 space-y-2';
+
+        const optionsSelectHTML = validLetters
+          .map((letter) => {
+            const selected = currentAns === letter ? 'selected' : '';
+            return `<option value="${letter}" ${selected}>${letter}. ${escapeHTML(q.optionPool[letter])}</option>`;
+          })
+          .join('');
+
+        row.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="w-7 h-7 rounded-lg bg-slate-800 text-white text-xs font-bold flex items-center justify-center shrink-0 tabular-nums">
+                ${q.id}
+              </span>
+              <span class="text-xs font-bold text-slate-800 truncate">${escapeHTML(q.partTitle.split('（')[0])}</span>
+            </div>
+            <select
+              aria-label="第 ${q.id} 题标准答案"
+              onchange="setSingleAnswerKey(${q.id}, this.value)"
+              class="max-w-[12rem] px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-blue-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            >
+              ${optionsSelectHTML}
+            </select>
+          </div>
+          <div>
+            <input
+              type="text"
+              aria-label="第 ${q.id} 题解析"
+              value="${escapeAttr(currentExp)}"
+              onchange="setSingleExplanation(${q.id}, this.value)"
+              placeholder="输入该题解析说明..."
+              class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            />
+          </div>
+        `;
+        grid.appendChild(row);
+      });
+    }
+
+    function setSingleAnswerKey(qid, letter) {
+      answerKey[qid] = letter;
+      isKeyCustomized = true;
+      safeSaveJSON(STORAGE_KEYS.KEY_MAP, answerKey);
+      safeSaveJSON(STORAGE_KEYS.KEY_CUSTOMIZED, true);
+      updateKeyStatusBadge();
+    }
+
+    function setSingleExplanation(qid, text) {
+      explanationMap[qid] = text.trim();
+      isKeyCustomized = true;
+      safeSaveJSON(STORAGE_KEYS.EXPLANATIONS, explanationMap);
+      safeSaveJSON(STORAGE_KEYS.KEY_CUSTOMIZED, true);
+      updateKeyStatusBadge();
+    }
+
+    function applyQuickAnswerString() {
+      const input = document.getElementById('quick-answer-string');
+      if (!input) return;
+      const cleaned = input.value.toUpperCase().replace(/\d+\s*[-—–~至]\s*\d+/g, ' ');
+      const letters = cleaned.match(/[ABCDEF]/g) || [];
+      if (letters.length === 0) {
+        showSettingsFeedback('未检测到有效的 A–F 选项字母，请检查输入格式。', true);
+        return;
+      }
+
+      let appliedCount = 0;
+      letters.slice(0, ALL_QUESTIONS.length).forEach((letter, idx) => {
+        const q = ALL_QUESTIONS[idx];
+        const validLetters = Object.keys(q.optionPool);
+        if (validLetters.includes(letter)) {
+          answerKey[q.id] = letter;
+          appliedCount++;
+        }
+      });
+
+      isKeyCustomized = true;
+      safeSaveJSON(STORAGE_KEYS.KEY_MAP, answerKey);
+      safeSaveJSON(STORAGE_KEYS.KEY_CUSTOMIZED, true);
+      updateKeyStatusBadge();
+      renderAnswerKeySettings();
+      showSettingsFeedback(`已按题号顺序成功更新 ${appliedCount} 道题的参考答案。`, false);
+    }
+
+    function resetAnswerKeyToDefault() {
+      answerKey = getDefaultAnswerKey();
+      explanationMap = getDefaultExplanations();
+      isKeyCustomized = false;
+      safeSaveJSON(STORAGE_KEYS.KEY_MAP, answerKey);
+      safeSaveJSON(STORAGE_KEYS.EXPLANATIONS, explanationMap);
+      safeSaveJSON(STORAGE_KEYS.KEY_CUSTOMIZED, false);
+      updateKeyStatusBadge();
+      renderAnswerKeySettings();
+      showSettingsFeedback('已恢复为内置默认标准答案与解析。', false);
+    }
+
+    function saveAnswerKeyAndRegradeIfNeeded() {
+      safeSaveJSON(STORAGE_KEYS.KEY_MAP, answerKey);
+      safeSaveJSON(STORAGE_KEYS.EXPLANATIONS, explanationMap);
+      safeSaveJSON(STORAGE_KEYS.KEY_CUSTOMIZED, isKeyCustomized);
+      updateKeyStatusBadge();
+
+      if (isGraded) {
+        submitAndGradeExam();
+        showSettingsFeedback('设置已保存，并已根据最新答案重新自动批改试卷。', false);
+      } else {
+        renderQuestionsAndNav();
+        showSettingsFeedback('答案与解析设置已保存至本地浏览器。', false);
+      }
+    }
+
+    function exportBackupJSON() {
+      const payload = {
+        module: 'HSK4_3.0_Reading_Set3',
+        exportedAt: new Date().toISOString(),
+        isKeyCustomized,
+        answers: answerKey,
+        explanations: explanationMap,
+        userAnswers,
+        mistakes: mistakesBook,
+      };
+      const jsonStr = JSON.stringify(payload, null, 2);
+
+      const tempArea = document.createElement('textarea');
+      tempArea.value = jsonStr;
+      tempArea.style.position = 'fixed';
+      tempArea.style.opacity = '0';
+      document.body.appendChild(tempArea);
+      tempArea.select();
+      let copied = false;
+      try {
+        copied = document.execCommand('copy');
+      } catch (e) {
+        copied = false;
+      }
+      document.body.removeChild(tempArea);
+
+      switchTab('settings');
+      const importInput = document.getElementById('json-import-area');
+      if (importInput) importInput.value = JSON.stringify(payload);
+
+      showSettingsFeedback(
+        copied
+          ? '备份 JSON 已复制到剪贴板（同时已填入下方输入框），可粘贴保存。'
+          : '备份 JSON 已生成并填入下方输入框，请手动复制保存。',
+        false
+      );
+    }
+
+    function importBackupJSON() {
+      const input = document.getElementById('json-import-area');
+      if (!input || !input.value.trim()) {
+        showSettingsFeedback('请先粘贴有效的 JSON 备份内容。', true);
+        return;
+      }
+
+      try {
+        const parsed = JSON.parse(input.value.trim());
+        if (parsed.answers && typeof parsed.answers === 'object') {
+          ALL_QUESTIONS.forEach((q) => {
+            const val = parsed.answers[q.id] || parsed.answers[String(q.id)];
+            const validLetters = Object.keys(q.optionPool);
+            if (validLetters.includes(val)) {
+              answerKey[q.id] = val;
+            }
+          });
+          isKeyCustomized = true;
+          safeSaveJSON(STORAGE_KEYS.KEY_MAP, answerKey);
+          safeSaveJSON(STORAGE_KEYS.KEY_CUSTOMIZED, true);
+        }
+        if (parsed.explanations && typeof parsed.explanations === 'object') {
+          explanationMap = { ...explanationMap, ...parsed.explanations };
+          safeSaveJSON(STORAGE_KEYS.EXPLANATIONS, explanationMap);
+        }
+        if (parsed.userAnswers && typeof parsed.userAnswers === 'object') {
+          userAnswers = parsed.userAnswers;
+          safeSaveJSON(STORAGE_KEYS.ANSWERS, userAnswers);
+        }
+        if (parsed.mistakes && typeof parsed.mistakes === 'object') {
+          mistakesBook = parsed.mistakes;
+          safeSaveJSON(STORAGE_KEYS.MISTAKES, mistakesBook);
+        }
+
+        updateKeyStatusBadge();
+        updateMistakeBadge();
+        renderAnswerKeySettings();
+        renderQuestionsAndNav();
+        renderMistakesBook();
+        showSettingsFeedback('JSON 数据导入成功！', false);
+      } catch (err) {
+        showSettingsFeedback('JSON 格式无效，请检查后重试。', true);
+      }
+    }
+
+    function showSettingsFeedback(message, isError) {
+      const box = document.getElementById('settings-feedback');
+      if (!box) return;
+      box.textContent = message;
+      box.className = isError
+        ? 'mt-4 p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs sm:text-sm text-rose-800 font-medium'
+        : 'mt-4 p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs sm:text-sm text-emerald-800 font-medium';
+      box.classList.remove('hidden');
+    }
+
+    /**
+     * =========================================================================
+     * 8. 防复制保护（仅作用于 .exam-protected 区域）与安全转义工具
+     * =========================================================================
+     */
+    function escapeHTML(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function escapeAttr(str) {
+      return escapeHTML(str).replace(/`/g, '&#96;');
+    }
+
+    function setupExamProtection() {
+      document.addEventListener('contextmenu', (e) => {
+        if (e.target && e.target.closest && e.target.closest('.exam-protected')) {
+          e.preventDefault();
+        }
+      });
+
+      document.addEventListener('copy', (e) => {
+        if (e.target && e.target.closest && e.target.closest('.exam-protected')) {
+          e.preventDefault();
+        }
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      setupExamProtection();
+      updateTimerUI();
+      updateKeyStatusBadge();
+      updateMistakeBadge();
+      renderQuestionsAndNav();
+      renderAnswerKeySettings();
+
+      if (isGraded) {
+        let correct = 0;
+        let wrong = 0;
+        let unanswered = 0;
+        ALL_QUESTIONS.forEach((q) => {
+          const c = userAnswers[q.id];
+          if (!c) {
+            unanswered++;
+            wrong++;
+          } else if (c === answerKey[q.id]) {
+            correct++;
+          } else {
+            wrong++;
+          }
+        });
+        renderGradeSummary(correct, wrong, unanswered);
+        document.getElementById('grade-summary-banner')?.classList.remove('hidden');
+      }
+    });
+  </script>
+</body>
+</html>
